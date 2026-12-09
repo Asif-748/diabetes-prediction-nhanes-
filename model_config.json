@@ -1,0 +1,209 @@
+{
+  "features": [
+    "age_years",
+    "sex",
+    "bmi_kg_m2",
+    "waist_circumference_cm",
+    "avg_systolic_bp_mmhg",
+    "avg_diastolic_bp_mmhg",
+    "avg_pulse_bpm",
+    "hdl_cholesterol_mg_dl",
+    "total_cholesterol_mg_dl",
+    "alt_u_l",
+    "ggt_u_l",
+    "uric_acid_mg_dl",
+    "creatinine_mg_dl",
+    "smoking_status",
+    "sedentary_minutes_day",
+    "sleep_hours_weekday",
+    "meets_activity_guidelines",
+    "height_cm",
+    "weight_kg",
+    "arm_circumference_cm",
+    "ast_u_l",
+    "albumin_g_dl",
+    "white_blood_cell_count_1000_ul",
+    "hemoglobin_g_dl",
+    "platelet_count_1000_ul",
+    "education_level",
+    "family_income_poverty_ratio",
+    "marital_status",
+    "moderate_ltp_minutes_week",
+    "vigorous_ltp_minutes_week",
+    "alcohol_drinks_per_week",
+    "sleep_hours_weekend",
+    "phq9_score"
+  ],
+  "threshold": 0.23954524099826813,
+  "model": "XGBoost - Tuned",
+  "numeric": {
+    "age_years": {
+      "min": 18.0,
+      "max": 80.0,
+      "default": 56.0
+    },
+    "bmi_kg_m2": {
+      "min": 11.1,
+      "max": 74.8,
+      "default": 28.3
+    },
+    "waist_circumference_cm": {
+      "min": 60.0,
+      "max": 177.7,
+      "default": 99.0
+    },
+    "avg_systolic_bp_mmhg": {
+      "min": 70.0,
+      "max": 232.33,
+      "default": 120.0
+    },
+    "avg_diastolic_bp_mmhg": {
+      "min": 34.0,
+      "max": 139.0,
+      "default": 73.67
+    },
+    "avg_pulse_bpm": {
+      "min": 34.0,
+      "max": 129.33,
+      "default": 70.67
+    },
+    "hdl_cholesterol_mg_dl": {
+      "min": 22.0,
+      "max": 159.0,
+      "default": 52.0
+    },
+    "total_cholesterol_mg_dl": {
+      "min": 62.0,
+      "max": 438.0,
+      "default": 184.0
+    },
+    "alt_u_l": {
+      "min": 3.0,
+      "max": 265.0,
+      "default": 18.0
+    },
+    "ggt_u_l": {
+      "min": 2.0,
+      "max": 1018.0,
+      "default": 20.0
+    },
+    "uric_acid_mg_dl": {
+      "min": 1.1,
+      "max": 13.2,
+      "default": 5.1
+    },
+    "creatinine_mg_dl": {
+      "min": 0.35,
+      "max": 15.17,
+      "default": 0.84
+    },
+    "sedentary_minutes_day": {
+      "min": 0.0,
+      "max": 1320.0,
+      "default": 300.0
+    },
+    "sleep_hours_weekday": {
+      "min": 2.0,
+      "max": 14.0,
+      "default": 8.0
+    },
+    "meets_activity_guidelines": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 1.0
+    },
+    "height_cm": {
+      "min": 133.0,
+      "max": 200.7,
+      "default": 166.5
+    },
+    "weight_kg": {
+      "min": 27.9,
+      "max": 224.1,
+      "default": 79.4
+    },
+    "arm_circumference_cm": {
+      "min": 16.0,
+      "max": 63.3,
+      "default": 33.1
+    },
+    "ast_u_l": {
+      "min": 6.0,
+      "max": 518.0,
+      "default": 20.0
+    },
+    "albumin_g_dl": {
+      "min": 2.2,
+      "max": 5.5,
+      "default": 4.1
+    },
+    "white_blood_cell_count_1000_ul": {
+      "min": 2.1,
+      "max": 18.4,
+      "default": 6.6
+    },
+    "hemoglobin_g_dl": {
+      "min": 6.6,
+      "max": 18.6,
+      "default": 13.9
+    },
+    "platelet_count_1000_ul": {
+      "min": 46.0,
+      "max": 787.0,
+      "default": 250.0
+    },
+    "family_income_poverty_ratio": {
+      "min": 0.0,
+      "max": 5.0,
+      "default": 2.81
+    },
+    "moderate_ltp_minutes_week": {
+      "min": 0.0,
+      "max": 6300.0,
+      "default": 120.0
+    },
+    "vigorous_ltp_minutes_week": {
+      "min": 0.0,
+      "max": 6720.0,
+      "default": 0.0
+    },
+    "alcohol_drinks_per_week": {
+      "min": 0.0,
+      "max": 105.0,
+      "default": 0.17
+    },
+    "sleep_hours_weekend": {
+      "min": 2.0,
+      "max": 14.0,
+      "default": 8.0
+    },
+    "phq9_score": {
+      "min": 0.0,
+      "max": 26.0,
+      "default": 2.0
+    }
+  },
+  "categorical": {
+    "sex": [
+      "female",
+      "male"
+    ],
+    "smoking_status": [
+      "never",
+      "former",
+      "current"
+    ],
+    "education_level": [
+      "College graduate or above",
+      "Some college/AA",
+      "High school/GED",
+      "9th-11th grade",
+      "Less than 9th grade"
+    ],
+    "marital_status": [
+      "Married or living with partner",
+      "Widowed, divorced or separated",
+      "Never married"
+    ]
+  }
+}
