@@ -1,38 +1,56 @@
-import streamlit as st
-import pandas as pd
-import joblib, json
-from pathlib import Path
-base = Path(__file__).parent
-st.set_page_config(page_title='NHANES Diabetes Classifier')
-st.title('Diabetes classification demonstration')
-st.caption('Educational model trained on NHANES 2021–2023. Not for clinical decisions.')
-@st.cache_resource
-def load():
-    return joblib.load(base/'diabetes_model.pkl'), json.loads((base/'model_config.json').read_text())
-model, config = load()
-values = {}
-with st.form('inputs'):
-    for col in config['features']:
-        label = col.replace('_',' ').capitalize()
-        if col in config['categorical']:
-            value = st.selectbox(label,['Unknown']+config['categorical'][col])
-            values[col] = float('nan') if value=='Unknown' else value
-        else:
-            spec = config['numeric'][col]
-            known = st.checkbox('Enter '+label,value=False,key=col+'_known')
-            value = st.number_input(label,min_value=spec['min'],max_value=spec['max'],value=spec['default'],key=col)
-            values[col] = value if known else float('nan')
-    submitted = st.form_submit_button('Classify')
-if submitted:
-    if sum(pd.notna(v) for v in values.values()) < 5:
-        st.warning('Enter at least five known measurements for this demonstration.')
+        st.caption(f"Calculated BMI: {values['bmi_kg_m2']:.1f} kg/m²")
     else:
-        x = pd.DataFrame([values],columns=config['features'])
-        for col in config['categorical']:
-            x[col] = x[col].astype(object)
-        x['pulse_pressure'] = x['avg_systolic_bp_mmhg']-x['avg_diastolic_bp_mmhg']
-        x['non_hdl'] = x['total_cholesterol_mg_dl']-x['hdl_cholesterol_mg_dl']
-        score = float(model.predict_proba(x)[0,1])
-        st.metric('Uncalibrated model score',f'{score:.3f}')
-        st.write('Model classification:', 'Diabetes class' if score>=config['threshold'] else 'Non-diabetes class')
-        st.caption('Missing inputs are imputed. This result does not establish or exclude diabetes.')
+        field('bmi_kg_m2')
+    with st.expander('Laboratory results (optional)'):
+        fields(lab)
+    with st.expander('Lifestyle and other information (optional)'):
+        fields([n for n in features if n not in main + lab + ['bmi_kg_m2']])
+    entered = sum(pd.notna(v) for v in values.values())
+    st.caption(f'{entered} of {len(features)} model inputs available (including calculated BMI).')
+    submitted = st.button('Classify', type='primary', use_container_width=True)
+with right:
+    st.subheader('Calculated indicators')
+    for name, value, unit in [('BMI',values.get('bmi_kg_m2',float('nan')),'kg/m²'),('Pulse pressure',difference('avg_systolic_bp_mmhg','avg_diastolic_bp_mmhg'),'mmHg'),('Non-HDL cholesterol',difference('total_cholesterol_mg_dl','hdl_cholesterol_mg_dl'),'mg/dL')]:
+        st.metric(name, f'{value:.1f} {unit}' if pd.notna(value) else '—')
+    st.subheader('Model result')
+    if submitted:
+        if entered < 5:
+            st.warning('Provide at least five known model inputs.')
+        elif known('avg_systolic_bp_mmhg') and known('avg_diastolic_bp_mmhg') and values['avg_systolic_bp_mmhg'] <= values['avg_diastolic_bp_mmhg']:
+            st.warning('Systolic pressure must exceed diastolic pressure. Check your entries.')
+        else:
+            x = make_row(values)
+            score = float(model.predict_proba(x)[0,1])
+            threshold = config['threshold']
+            st.metric('Model score (uncalibrated)',f'{score:.1%}')
+            st.progress(score)
+            st.write('**Classification:**', 'Diabetes class' if score >= threshold else 'Non-diabetes class')
+            st.caption(f'Decision threshold: {threshold:.1%}. Not a clinical probability.')
+            if entered < len(features):
+                st.warning('Some inputs are missing. Performance with incomplete inputs has not been validated separately.')
+            changes = []
+            for name in features:
+                if known(name):
+                    altered = values.copy()
+                    altered[name] = float('nan')
+                    other = float(model.predict_proba(make_row(altered))[0,1])
+                    changes.append({'Input':label(name),'Score change (pp)':100*(score-other)})
+            table = pd.DataFrame(changes).set_index('Input')
+            table = table.loc[table['Score change (pp)'].abs().sort_values(ascending=False).index].head(6)
+            st.write('**Individual input sensitivity**')
+            st.bar_chart(table)
+            st.caption('Score with the entered value minus score when that input is missing. Positive values increase the score relative to imputation. This is not SHAP or a causal explanation.')
+    else:
+        st.info('Enter your measurements and select Classify.')
+with st.expander('About the model and global feature importance'):
+    st.write('Model:', config['model'])
+    importance_path = base / 'feature_importance.csv'
+    if importance_path.exists():
+        imp = pd.read_csv(importance_path).head(10)
+        imp['feature'] = imp['feature'].map(label)
+        st.bar_chart(imp.set_index('feature')['importance'])
+        st.caption('Permutation importance: decrease in average precision when a feature is shuffled.')
+    else:
+        st.caption('Global permutation importance is available in the training notebook. Export feature_importance.csv to display it here.')
+st.divider()
+st.caption('For education only. This application cannot diagnose or rule out diabetes. Consult a qualified healthcare professional for medical assessment.')
