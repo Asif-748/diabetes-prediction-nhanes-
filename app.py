@@ -51,8 +51,7 @@ def make_row(data):
     x['non_hdl'] = x['total_cholesterol_mg_dl'] - x['hdl_cholesterol_mg_dl']
     return x
 
-st.title('Diabetes Classification')
-st.caption('NHANES 2021–2023 | Educational machine learning demonstration')
+st.title('Explainable Diabetes Screening System')
 st.write('Enter the measurements you know. Leave unavailable values blank; the trained pipeline handles missing inputs.')
 left, right = st.columns([3,2], gap='large')
 main = ['age_years','sex','height_cm','weight_kg','waist_circumference_cm','avg_systolic_bp_mmhg','avg_diastolic_bp_mmhg','avg_pulse_bpm']
